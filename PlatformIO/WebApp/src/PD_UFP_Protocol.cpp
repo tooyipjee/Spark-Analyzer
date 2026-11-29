@@ -12,13 +12,13 @@
  *
  * Support PD3.0 PPS
  * Do not support extended message. Not necessary for PD trigger and PPS.
- * 
+ *
  * Reference: USB_PD_R2_0 V1.3 - 20170112
  *            USB_PD_R3_0 V2.0 20190829 + ECNs 2020-12-10
  *            - Chapter 6. Protocol Layer
  *
  */
- 
+
 #include <string.h>
 #include "PD_UFP_Protocol.h"
 
@@ -110,7 +110,7 @@ static const struct PD_msg_state_t ctrl_msg_list[] PROGMEM = {
     {.name = str_Soft_Rst,      .handler = 0,                   .responder = responder_soft_reset},
     {.name = str_Dat_Rst,       .handler = 0,                   .responder = 0},
     {.name = str_Dat_Rst_Cpt,   .handler = 0,                   .responder = 0},
-    
+
     {.name = str_NS,            .handler = 0,                   .responder = 0},
     {.name = str_Get_Src_Ext,   .handler = 0,                   .responder = responder_not_support},
     {.name = str_Get_Stat,      .handler = 0,                   .responder = responder_not_support},
@@ -123,7 +123,7 @@ static const struct PD_msg_state_t ctrl_msg_list[] PROGMEM = {
 
 T(D0); T(Src_Cap); T(Request); T(BIST); T(Sink_Cap); T(Bat_Stat); T(Alert); T(Get_CI);
 T(Enter_USB); T(D9); T(D10); T(D11); T(D12); T(D13); T(D14); T(VDM);
-T(D_R); 
+T(D_R);
 
 static const struct PD_msg_state_t data_msg_list[] PROGMEM = {
     {.name = str_D0,            .handler = 0,                   .responder = 0},
@@ -179,7 +179,7 @@ static const PD_power_option_setting_t power_option_setting[8] = {
     {.limit = 100,  .use_voltage = 1, .use_current = 0},    /* PD_POWER_OPTION_MAX_20V */
     {.limit = 100,  .use_voltage = 1, .use_current = 0},    /* PD_POWER_OPTION_MAX_VOLTAGE */
     {.limit = 125,  .use_voltage = 0, .use_current = 1},    /* PD_POWER_OPTION_MAX_CURRENT */
-    {.limit = 12500,.use_voltage = 1, .use_current = 1},    /* PD_POWER_OPTION_MAX_POWER */  
+    {.limit = 12500,.use_voltage = 1, .use_current = 1},    /* PD_POWER_OPTION_MAX_POWER */
 };
 
 static uint8_t evaluate_src_cap(PD_protocol_t * p, uint16_t PPS_voltage, uint8_t PPS_current)
@@ -218,7 +218,7 @@ static uint8_t evaluate_src_cap(PD_protocol_t * p, uint16_t PPS_voltage, uint8_t
 
 static void parse_header(PD_msg_header_info_t * info, uint16_t header)
 {
-    /* Reference: 6.2.1.1 Message Header */ 
+    /* Reference: 6.2.1.1 Message Header */
     info->type = (header >> 0) & 0x1F;                  /*   4...0  Message Type */
     info->spec_rev = (header >> 6) & 0x3;               /*   7...6  Specification Revision */
     info->id = (header >> 9) & 0x7;                     /*  11...9  MessageID */
@@ -227,7 +227,7 @@ static void parse_header(PD_msg_header_info_t * info, uint16_t header)
 
 static uint16_t generate_header(PD_protocol_t * p, uint8_t type, uint8_t obj_count)
 {
-    /* Reference: 6.2.1.1 Message Header */ 
+    /* Reference: 6.2.1.1 Message Header */
     uint16_t h = ((uint16_t)type << 0) |                      /*   4...0  Message Type */
                  ((uint16_t)PD_SPECIFICATION_REVISION << 6) | /*   7...6  Specification Revision */
                  ((uint16_t)p->message_id << 9) |             /*  11...9  MessageID */
@@ -240,7 +240,7 @@ static uint16_t generate_header_ext(PD_protocol_t * p, uint8_t type, uint8_t dat
 {
     uint16_t h = generate_header(p, type, (data_size + 5) >> 2); /* set obj_count to fit ext header and data */
     h |= (uint16_t)1 << 15;     /* Set extended field */
-    /* Reference: 6.2.1.2 Extended Message Headerr */ 
+    /* Reference: 6.2.1.2 Extended Message Headerr */
     obj[0] |= ((uint16_t)data_size << 0) |  /*   8...0  ata Size */
               /* Assume short message, set Chunk Number and Request Chunk to 0 */
               ((uint16_t)1 << 15);          /*      15  Chunked */
@@ -250,7 +250,7 @@ static uint16_t generate_header_ext(PD_protocol_t * p, uint8_t type, uint8_t dat
 
 static void handler_good_crc(PD_protocol_t * p, uint16_t header, uint32_t * obj, PD_protocol_event_t * events)
 {
-    /* Reference: 6.2.1.3 Message ID 
+    /* Reference: 6.2.1.3 Message ID
        MessageIDCounter Shall be initialized to zero at power-on / reset, increment when receive GoodCRC Message */
     uint8_t message_id = p->message_id;
     if (++message_id > 7) {
@@ -341,7 +341,7 @@ static bool responder_get_sink_cap(PD_protocol_t * p, uint16_t * header, uint32_
 
 static bool responder_sink_cap_ext(PD_protocol_t * p, uint16_t * header, uint32_t * obj)
 {
-    /* Reference: 6.5.13 Sink_Capabilities_Extended Message 
+    /* Reference: 6.5.13 Sink_Capabilities_Extended Message
                   6.12.3 Applicability of Extended Messages  (Normative; Shall be supported) */
     #define SINK_CAP_VID                0
     #define SINK_CAP_PID                0
@@ -580,7 +580,7 @@ bool PD_protocol_set_PPS(PD_protocol_t * p, uint16_t PPS_voltage, uint8_t PPS_cu
             p->PPS_voltage = PPS_voltage;
             p->PPS_current = PPS_current;
             p->power_data_obj_selected = selected;
-            return true;    /* need to re-send request */            
+            return true;    /* need to re-send request */
         }
     }
     return false;
