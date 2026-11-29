@@ -12,7 +12,7 @@
  *
  * Support PD3.0 PPS
  * Do not support extended message. Not necessary for PD trigger and PPS.
- * 
+ *
  * Reference: USB_PD_R2_0 V1.3 - 20170112
  *            USB_PD_R3_0 V2.0 20190829 + ECNs 2020-12-10
  *            - Chapter 6. Protocol Layer
@@ -142,7 +142,7 @@ bool PD_protocol_select_power(PD_protocol_t *p, uint8_t index);
 /* Set PPS Voltage in 20mV units, Current in 50mA units. return true if re-send request is needed
    strict=true, If PPS setting is not qualified, return false, nothing is changed.
    strict=false, if PPS setting is not qualified, fall back to regular power option */
-bool PD_protocol_set_PPS(PD_protocol_t * p, uint16_t PPS_voltage, uint8_t PPS_current, bool strict);  
+bool PD_protocol_set_PPS(PD_protocol_t * p, uint16_t PPS_voltage, uint8_t PPS_current, bool strict);
 
 void PD_protocol_reset(PD_protocol_t *p);
 void PD_protocol_init(PD_protocol_t *p);

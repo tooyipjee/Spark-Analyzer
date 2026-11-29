@@ -5,7 +5,7 @@
 </p>
 
 
-**Just received your Spark Analyzer? Check out our [quickstart guide](https://www.elektrothing.com/spark-analyzer-quickstart)!**
+**Just received your Spark Analyzer? Check out our [quickstart guide](https://www.elektrothing.com/spark-analyzer-quickstart) or the [Web App firmware quick start](./PlatformIO/WebApp/QUICKSTART.md)!**
 
 The **Spark Analyzer** excels in power management. It is a versatile ESP32-powered device tailored for enhancing project development and debugging processes. It is fully compatible with USB-C Power Delivery (PD) and also supports the Programmable Power Supply (PPS) feature, allowing for precise control and management of power. Its compact design facilitates easy inline integration with existing setups, providing essential insights and control over power delivery.
 
@@ -23,13 +23,13 @@ Fully funded on Crowdsupply [now](https://www.crowdsupply.com/elektrothing/spark
 
 3. **Power Analysis**: The Spark Analyzer comes with a current sensor. This allows for accurate current draw measurements, essential for understanding power usage in your projects.
 
-4. **Wireless Control**: Untehther your development process with the Spark Analyzer’s wireless capabilities. With both WiFi and BLE, this tool allows remote control and data logging. Users can adjust settings and monitor data from a distance, offering a more flexible development experience.
+4. **Wireless Control**: Untether your development process with the Spark Analyzer’s wireless capabilities. With both WiFi and BLE, this tool allows remote control and data logging. Users can adjust settings and monitor data from a distance, offering a more flexible development experience.
 
 5. **Open Source & Programmable**: As an open-source device, the Spark Analyzer offers unmatched versatility. It is fully programmable, allowing you to tailor its functionality to your specific applications. This customization extends to software and hardware, opening up endless possibilities for creative and efficient project development.
 
 6. **Compact Design**: Designed for convenience, the Spark Analyzer's compact and sleek form factor allows for seamless integration into existing setups. Its compatibility with USB PD power sources and inline integration capability minimizes the need for additional equipment or extensive redesign, making it a versatile and user-friendly addition to any development environment.
 
-5. **Safety**: Safety is crucial when working with electricity and is at the heart of Spark Analyzer. An integrated output FET allows for software programmable current limit that switches off the power in high-current scenarios.
+7. **Safety**: Safety is crucial when working with electricity and is at the heart of Spark Analyzer. An integrated output FET lets firmware switch the output off, and the Hall-effect sensor lets firmware implement a current trip. Note that the current trip is a feature of the firmware you run: the stock Web App firmware (below) does **not** implement an overcurrent cutoff, so always start with no load connected.
 
 ## Specifications
 
@@ -73,6 +73,25 @@ Fully funded on Crowdsupply [now](https://www.crowdsupply.com/elektrothing/spark
 <img src="./images/TopDown.jpg" width="600" height="400"/>
 </p>
 
+
+## Firmware
+
+| Firmware | Location | Output control | Notes |
+|----------|----------|----------------|-------|
+| **Web App (PD)** - ships on the board | [`PlatformIO/WebApp`](./PlatformIO/WebApp) | Fixed PD: 5, 9, 12, 15, 20 V | Wi-Fi setup portal (`Spark Analyzer` access point), browser UI with output on/off and live current graph, BLE name advertises the IP address. No overcurrent cutoff. |
+| **Web App (PPS)** | [`PlatformIO/WebApp_PPS`](./PlatformIO/WebApp_PPS) | PPS: 3.3-21 V | Same web UI for PPS-capable supplies. |
+| **Template (PD / PPS)** | [`PlatformIO/Template`](./PlatformIO/Template), [`PlatformIO/Template_PPS`](./PlatformIO/Template_PPS) | PD / PPS | Starting point for your own projects. |
+| **Arduino examples** | [`examples`](./examples) | varies | BLE, ESP-NOW, Matter, stepper, actuator, PPS and more. |
+
+**Getting started with the Web App firmware:** follow [`PlatformIO/WebApp/QUICKSTART.md`](./PlatformIO/WebApp/QUICKSTART.md). Build and flash with PlatformIO:
+
+```bash
+cd PlatformIO/WebApp
+pio run -e spark_analyzer              # build
+pio run -e spark_analyzer -t upload    # flash over USB-C
+```
+
+**Safety notes for the Web App firmware:** the web controls have no password (use a trusted network); the voltage shown is the *requested* setting, not a measured output; the supply must support the requested voltage; start with no load, check the terminal voltage with a meter, then connect your load. The current graph loads its chart library from the internet; the controls work without it.
 
 ## Spark Analyzer Mobile App
 
