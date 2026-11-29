@@ -144,7 +144,7 @@ const char index_html[] = R"rawliteral(
     </select>
     <button onclick="setVoltage()">Set Voltage</button>
   </div>
-  <p>Current Voltage: <span id="currentVoltage"></span></p>
+  <p>Requested voltage: <span id="currentVoltage"></span></p>
 
   <div class="output-switch">
     <label>Output: </label>
@@ -158,7 +158,7 @@ const char index_html[] = R"rawliteral(
   </div>
 
   <script>
-    var chartC = new Highcharts.Chart({
+    var chartC = typeof Highcharts !== 'undefined' ? new Highcharts.Chart({
       chart: { renderTo: 'chart-current' },
       title: { text: 'Current (mA)' },
       series: [{
@@ -179,7 +179,8 @@ const char index_html[] = R"rawliteral(
         // max: 2000
       },
       credits: { enabled: false }
-    });
+    }) : null;
+    if (!chartC) document.getElementById('chart-current').textContent = 'Current chart requires internet access.';
 
     setInterval(function () {
       var xhttp = new XMLHttpRequest();
@@ -187,6 +188,7 @@ const char index_html[] = R"rawliteral(
         if (this.readyState == 4 && this.status == 200) {
           var x = (new Date()).getTime(),
             y = parseFloat(this.responseText);
+          if (!chartC) return;
           if (chartC.series[0].data.length > 60) {
             chartC.series[0].addPoint([x, y], true, true, true);
           } else {

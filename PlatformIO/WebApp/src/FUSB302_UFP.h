@@ -12,7 +12,7 @@
  * FUSB302 can support PD3.0 with limitations and workarounds
  * - Do not have enough FIFO for unchunked message, use chunked message instead
  * - VBUS sense low threshold at 4V, disable vbus_sense if request PPS below 4V
- * 
+ *
  */
 
 #ifndef FUSB302_UFP_H
@@ -49,7 +49,7 @@ typedef struct {
     uint8_t rx_buffer[32];
     uint8_t reg_control[15];
     uint8_t reg_status[7];
-    
+
     uint8_t interrupta;
     uint8_t interruptb;
     uint8_t cc1;
@@ -73,4 +73,3 @@ FUSB302_ret_t FUSB302_tx_hard_reset   (FUSB302_dev_t *dev);
 FUSB302_ret_t FUSB302_alert           (FUSB302_dev_t *dev, FUSB302_event_t *events);
 
 #endif /* FUSB302_H */
-

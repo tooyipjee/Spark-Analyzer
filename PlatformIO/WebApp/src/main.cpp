@@ -54,12 +54,13 @@
 
 #include <Arduino.h>
 #include <Wire.h>
-#include <PD_UFP.h>
+#include "PD_UFP.h"
 #include <WiFi.h>
 #include <WiFiManager.h> // Include the WiFiManager library
 #include <ESPAsyncWebServer.h>
-#include <SPIFFS.h>
 #include <Preferences.h>
+#include "index_html.h"
+#include <NimBLEDevice.h>
 
 void initializeSerialAndPins();
 void initializeUSB_PD();
@@ -91,18 +92,32 @@ int adcError = 0;
 PD_UFP_c PD_UFP;
 Preferences preferences;
 
-void handleVoltageChange(AsyncWebServerRequest *request) {
-  if (request->hasParam("voltage")) {
+void handleVoltageChange(AsyncWebServerRequest *request)
+{
+  if (request->hasParam("voltage"))
+  {
     int newVoltage = request->getParam("voltage")->value().toInt();
-    if (newVoltage != voltage) {
+    if (newVoltage != 5 && newVoltage != 9 && newVoltage != 12 &&
+        newVoltage != 15 && newVoltage != 20)
+    {
+      request->send(400, "text/plain", "Unsupported voltage");
+      return;
+    }
+    if (newVoltage != voltage)
+    {
       // Write new voltage to Preferences
       preferences.putUInt("voltage", newVoltage);
+      request->send(200, "text/plain", "Restarting to apply voltage");
+      delay(100);
       esp_restart(); // Restart ESP32 to apply new voltage setting
-    } else {
+    }
+    else
+    {
       request->send(200, "text/plain", "Voltage unchanged");
     }
-    request->send(200, "text/plain", String(voltage));
-  } else {
+  }
+  else
+  {
     request->send(400, "text/plain", "Voltage parameter missing");
   }
 }
@@ -138,11 +153,27 @@ void handleOutputControl(AsyncWebServerRequest *request)
 AsyncWebServer server(80);
 void setup()
 {
+  // Keep the load disconnected while Wi-Fi setup and PD negotiation run.
+  digitalWrite(output_pin, LOW);
+  pinMode(output_pin, OUTPUT);
+  Serial.begin(115200);
   // Initialize Preferences with namespace "storage". False for read/write mode.
   preferences.begin("storage", false);
   // Retrieve stored voltage value or default to VOLTAGE if not set.
   voltage = preferences.getUInt("voltage", VOLTAGE);
 
+  pinMode(debug_led, OUTPUT); // Set debug LED as an output before blinking
+  // Blink debug LED 5 times
+  for (int i = 0; i < 5; i++)
+  {
+    digitalWrite(debug_led, HIGH);
+    delay(250); // Adjust delay time as needed
+    digitalWrite(debug_led, LOW);
+    if (i < 4) // Avoid delay after the last blink
+    {
+        delay(500);
+    }
+  }
   WiFiManager wifiManager;                   // Initialize WiFiManager
   wifiManager.autoConnect("Spark Analyzer"); // Auto-connect to WiFi. Change "ESP32_Device" to your desired AP name
 
@@ -156,17 +187,11 @@ void setup()
   }
   initializeSerialAndPins();
 
-  // Initialize SPIFFS
-  if (!SPIFFS.begin())
-  {
-    Serial.println("An Error has occurred while mounting SPIFFS");
-    return;
-  }
   Serial.print("To access the web app, open your browser and navigate to -> ");
   Serial.println(WiFi.localIP());
 
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
-            { request->send(SPIFFS, "/index.html"); });
+            { request->send(200, "text/html", index_html); });
   server.on("/current", HTTP_GET, [](AsyncWebServerRequest *request)
             { request->send(200, "text/plain", String(current)); });
   server.on("/get_voltage", HTTP_GET, [](AsyncWebServerRequest *request)
@@ -179,6 +204,26 @@ void setup()
   // Debug pin lights up when ready.
   pinMode(debug_led, OUTPUT);
   digitalWrite(debug_led, HIGH);
+
+  String ipAddress = WiFi.localIP().toString();
+
+  // Prepare the device name with the IP address embedded
+  String deviceName = "SparkAnalyzer " + ipAddress;
+
+  // Initialize BLE with the new device name
+  BLEDevice::init(deviceName.c_str());
+
+  // Get a reference to the existing advertising
+  NimBLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+
+  // Since we're now using the device name to convey the IP address,
+  // we don't need to set custom advertising data for the IP.
+  // Just configure the advertisement to include the service UUID you want to advertise.
+  // Note: BLEUUID needs to be adjusted as per your application's requirement.
+  pAdvertising->addServiceUUID(BLEUUID("1234"));
+
+  // Start advertising
+  BLEDevice::startAdvertising();
 }
 
 void loop()
@@ -252,7 +297,6 @@ void processCurrentReading()
   }
   current = 5.6865 * (readFilteredADC(current_pin) - adcError);
 }
-
 
 // Reads ADC value with a moving average filter
 int readFilteredADC(int pin)

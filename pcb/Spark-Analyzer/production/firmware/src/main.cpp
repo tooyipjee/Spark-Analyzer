@@ -54,7 +54,7 @@
 
 #include <Arduino.h>
 #include <Wire.h>
-#include <PD_UFP.h>
+#include "PD_UFP.h"
 #include <WiFi.h>
 #include <WiFiManager.h> // Include the WiFiManager library
 #include <ESPAsyncWebServer.h>
@@ -97,17 +97,24 @@ void handleVoltageChange(AsyncWebServerRequest *request)
   if (request->hasParam("voltage"))
   {
     int newVoltage = request->getParam("voltage")->value().toInt();
+    if (newVoltage != 5 && newVoltage != 9 && newVoltage != 12 &&
+        newVoltage != 15 && newVoltage != 20)
+    {
+      request->send(400, "text/plain", "Unsupported voltage");
+      return;
+    }
     if (newVoltage != voltage)
     {
       // Write new voltage to Preferences
       preferences.putUInt("voltage", newVoltage);
+      request->send(200, "text/plain", "Restarting to apply voltage");
+      delay(100);
       esp_restart(); // Restart ESP32 to apply new voltage setting
     }
     else
     {
       request->send(200, "text/plain", "Voltage unchanged");
     }
-    request->send(200, "text/plain", String(voltage));
   }
   else
   {
@@ -146,11 +153,15 @@ void handleOutputControl(AsyncWebServerRequest *request)
 AsyncWebServer server(80);
 void setup()
 {
+  // Keep the load disconnected while Wi-Fi setup and PD negotiation run.
+  digitalWrite(output_pin, LOW);
+  pinMode(output_pin, OUTPUT);
+  Serial.begin(115200);
   // Initialize Preferences with namespace "storage". False for read/write mode.
   preferences.begin("storage", false);
   // Retrieve stored voltage value or default to VOLTAGE if not set.
   voltage = preferences.getUInt("voltage", VOLTAGE);
-  
+
   pinMode(debug_led, OUTPUT); // Set debug LED as an output before blinking
   // Blink debug LED 5 times
   for (int i = 0; i < 5; i++)

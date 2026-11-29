@@ -11,7 +11,7 @@
  * Requires FUSB302_UFP.h, PD_UFP_Protocol.h and Standard Arduino Library
  *
  * Support PD3.0 PPS
- * 
+ *
  */
 
 #ifndef PD_UFP_H
@@ -92,7 +92,7 @@ class PD_UFP_c
         uint8_t wait_ps_rdy;
         uint8_t send_request;
         static uint8_t clock_prescaler;
-        // Time functions        
+        // Time functions
         void delay_ms(uint16_t ms);
         uint16_t clock_ms(void);
         // Status logging
@@ -142,9 +142,8 @@ class PD_UFP_Log_c : public PD_UFP_c
         uint8_t status_log_obj_write;
         // state variables
         pd_log_level_t status_log_level;
-        uint8_t status_log_counter;        
+        uint8_t status_log_counter;
         char status_log_time[8];
 };
 
 #endif
-

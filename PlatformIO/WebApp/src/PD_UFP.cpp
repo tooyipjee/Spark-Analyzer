@@ -10,9 +10,9 @@
  * Requires FUSB302_UFP.h, PD_UFP_Protocol.h and Standard Arduino Library
  *
  * Support PD3.0 PPS
- * 
+ *
  */
- 
+
 #include <stdint.h>
 #include <string.h>
 
@@ -162,7 +162,7 @@ FUSB302_ret_t PD_UFP_c::FUSB302_delay_ms(uint32_t t)
 }
 
 void PD_UFP_c::handle_protocol_event(PD_protocol_event_t events)
-{    
+{
     if (events & PD_PROTOCOL_EVENT_SRC_CAP) {
         wait_src_cap = 0;
         get_src_cap_retry_count = 0;
@@ -175,7 +175,7 @@ void PD_UFP_c::handle_protocol_event(PD_protocol_event_t events)
             wait_ps_rdy = 0;
             status_log_event(STATUS_LOG_POWER_REJECT);
         }
-    }    
+    }
     if (events & PD_PROTOCOL_EVENT_PS_RDY) {
         PD_power_info_t p;
         uint8_t i, selected_power = PD_protocol_get_selected_power(&protocol);
@@ -192,7 +192,7 @@ void PD_UFP_c::handle_protocol_event(PD_protocol_event_t events)
                 status_log_event(STATUS_LOG_POWER_PPS_STARTUP);
             } else {
                 time_PPS_request = clock_ms();
-                status_power_ready(STATUS_POWER_PPS, 
+                status_power_ready(STATUS_POWER_PPS,
                     PD_protocol_get_PPS_voltage(&protocol), PD_protocol_get_PPS_current(&protocol));
                 status_log_event(STATUS_LOG_POWER_READY);
             }

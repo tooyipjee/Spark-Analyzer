@@ -11,9 +11,9 @@
  * Requires FUSB302_UFP.h, PD_UFP_Protocol.h and Standard Arduino Library
  *
  * Support PD3.0 PPS
- * 
+ *
  */
- 
+
 #include <stdint.h>
 #include <string.h>
 
@@ -159,13 +159,13 @@ int PD_UFP_Log_c::status_log_readline(char * buffer, int maxlen)
     if (status_log_write == status_log_read) {
         return 0;
     }
-    
+
     status_log_t * log = &status_log[status_log_read & STATUS_LOG_MASK];
     int n = 0;
     char * t = status_log_time;
     if (t[0] == 0) {    // Convert timestamp number to string
         SNPRINTF(t, sizeof(status_log_time)-1, PSTR("%04u: "), log->time);
-        return 0; 
+        return 0;
     }
 
     switch (log->status) {
@@ -239,4 +239,3 @@ void PD_UFP_Log_c::print_status(HardwareSerial & serial)
     //     }
     // }
 }
-
